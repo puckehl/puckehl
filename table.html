@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Турнирная таблица EHL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/stapel" rel="stylesheet">
+    <style>
+        /* Стили такие же, как в предыдущей версии таблицы */
+        @import url('https://fonts.cdnfonts.com/css/stapel');
+        
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-tertiary: #1a1a1a;
+            --accent-orange: #ff6b35;
+            --accent-orange-dark: #e55a2b;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --border-light: rgba(255,255,255,0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-primary);
+            padding: 40px 20px;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .logo-section:hover {
+            opacity: 0.8;
+        }
+        
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: var(--bg-tertiary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: url(https://alfaci.xyz/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjU1LCJwdXIiOiJibG9iX2lkIn19--1fb770696bd9743d16593bfafc03f04cbdac32d7/image.png);
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 0 0 2px rgba(255,107,53,0.3);
+        }
+        
+        .logo-text {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            color: var(--text-primary);
+        }
+        
+        /* Back Button */
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 8px 12px;
+            transition: all 0.3s;
+            border-radius: 8px;
+        }
+        
+        .back-btn:hover {
+            color: var(--accent-orange);
+            transform: translateX(-3px);
+        }
+        
+        .back-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+        
+        /* Hamburger Menu */
+        .menu-toggle {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+        }
+        
+        .menu-toggle span {
+            display: block;
+            width: 28px;
+            height: 2px;
+            background: var(--text-primary);
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+        
+        .menu-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+        
+        /* Slide-out Menu */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .slide-menu {
+            position: fixed;
+            top: 0;
+            right: -320px;
+            width: 300px;
+            height: 100vh;
+            background: var(--bg-secondary);
+            z-index: 1001;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border-left: 2px solid var(--accent-orange);
+        }
+        
+        .slide-menu.active {
+            right: 0;
+        }
+        
+        .menu-content {
+            flex: 1;
+            padding: 100px 2rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .menu-item {
+            padding: 1rem 1.5rem;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-align: left;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .menu-item:hover {
+            background: #252525;
+            border-left-color: var(--accent-orange);
+            transform: translateX(5px);
+        }
+        
+        .menu-footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .telegram-link {
+            color: var(--accent-orange);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        
+        .telegram-link:hover {
+            color: var(--accent-orange-dark);
+        }
+        
+        /* Table Container */
+        .container {
+            max-width: 1400px;
+            margin: 80px auto 0;
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            overflow-x: auto;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            border: 1px solid var(--border-light);
+        }
+        
+        .main-title {
+            background: linear-gradient(135deg, #0a0a0a 0%, #111111 100%);
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .main-title h1 {
+            font-family: 'Stapel', 'Bebas Neue', 'Impact', sans-serif;
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #ffffff 0%, #aaaaaa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .main-title .sub {
+            font-family: 'Stapel', 'Bebas Neue', sans-serif;
+            font-size: 14px;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            text-transform: uppercase;
+        }
+        
+        /* Таблица */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+        
+        th {
+            background: #0f0f0f;
+            padding: 18px 12px;
+            text-align: left;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: #e0e0e0;
+            vertical-align: middle;
+            font-size: 14px;
+        }
+        
+        tr:hover {
+            background: rgba(255,255,255,0.03);
+        }
+        
+        .rank-1, .rank-2, .rank-3 {
+            font-weight: 800;
+            font-size: 18px;
+        }
+        .rank-1 { color: #ffd966; }
+        .rank-2 { color: #c0c0c0; }
+        .rank-3 { color: #cd7f32; }
+        
+        .team {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .team-logo {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            background: transparent;
+        }
+        
+        .team-name {
+            font-weight: 500;
+            font-size: 15px;
+        }
+        
+        .points {
+            font-weight: 800;
+            color: #ffffff;
+            font-size: 18px;
+        }
+        
+        .legend {
+            padding: 20px 24px;
+            background: #0c0c0c;
+            font-size: 12px;
+            color: #6b6b6b;
+            text-align: center;
+            border-top: 1px solid var(--border-light);
+        }
+        
+        .admins {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-light);
+            font-size: 11px;
+        }
+        
+        .admins span {
+            color: var(--accent-orange);
+            font-weight: 600;
+        }
+        
+        /* Admin Button */
+        .admin-btn {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background: rgba(20,20,20,0.9);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 1px solid var(--border-light);
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-family: 'Stapel', 'Bebas Neue', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.2s;
+        }
+        
+        .admin-btn:hover {
+            background: var(--accent-orange);
+            border-color: var(--accent-orange);
+            transform: scale(1.02);
+        }
+        
+        /* Admin Modal */
+        .admin-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .admin-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .admin-modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            width: 95%;
+            max-width: 1200px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        .admin-modal-header {
+            padding: 24px 28px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0a0a0a;
+            position: sticky;
+            top: 0;
+        }
+        
+        .admin-modal-title {
+            font-family: 'Stapel', 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #ffffff, #888888);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .admin-modal-close {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-light);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+        }
+        
+        .admin-modal-body {
+            padding: 24px;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 400px;
+            margin: 40px auto;
+        }
+        
+        .login-input {
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-tertiary);
+            color: white;
+            font-size: 15px;
+        }
+        
+        .login-btn {
+            padding: 14px;
+            background: var(--accent-orange);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-family: 'Stapel', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            cursor: pointer;
+        }
+        
+        .editor-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        .editor-table th, .editor-table td {
+            padding: 10px 8px;
+            border: 1px solid var(--border-light);
+            text-align: center;
+        }
+        
+        .editor-table input {
+            width: 100%;
+            padding: 8px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-light);
+            color: white;
+            border-radius: 8px;
+        }
+        
+        .save-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent-orange);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-family: 'Stapel', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 24px;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 12px;
+            }
+            .main-title h1 {
+                font-size: 28px;
+            }
+            .logo {
+                width: 40px;
+                height: 40px;
+            }
+            .logo-text {
+                font-size: 0.7rem;
+            }
+            .back-btn span {
+                display: none;
+            }
+        }
+    </style>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo-section" id="headerLogo">
+            <div class="logo"></div>
+            <span class="logo-text">ELITE HOCKEY LEAGUE</span>
+        </div>
+        <button class="menu-toggle" id="menuToggle">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</header>
+
+<div class="menu-overlay" id="menuOverlay"></div>
+<div class="slide-menu" id="slideMenu">
+    <div class="menu-content">
+        <a class="menu-item" href="index.html">ГЛАВНАЯ</a>
+        <a class="menu-item" href="table.html">ТАБЛИЦА</a>
+        <a class="menu-item" href="upcomingmatches.html">РАСПИСАНИЕ</a>
+        <a class="menu-item" href="https://t.me/puckEHL" target="_blank">TELEGRAM</a>
+    </div>
+    <div class="menu-footer">
+        <div class="menu-footer-logo">EHL</div>
+        <a href="https://t.me/puckEHL" class="telegram-link" target="_blank">@puckEHL</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="main-title">
+        <h1>EHL REGULAR</h1>
+        <div class="sub">ELITE HOCKEY LEAGUE · 1 SEASON</div>
+    </div>
+    <table id="standingsTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>КОМАНДА</th>
+                <th>И</th>
+                <th>В</th>
+                <th>ВО</th>
+                <th>ПО</th>
+                <th>П</th>
+                <th>Ш</th>
+                <th>О</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+    <div class="legend">
+        И — игры | В — победы | ВО — победы в овертайме | ПО — поражения в овертайме | П — поражения | Ш — шайбы | О — очки
+        <div class="admins">
+            Admins : <span>@semanticsbest</span>, <span>@whyshv</span>
+        </div>
+    </div>
+</div>
+
+<button class="admin-btn" onclick="openAdminModal()">ADMIN PANEL</button>
+
+<div class="admin-modal" id="adminModal">
+    <div class="admin-modal-content">
+        <div class="admin-modal-header">
+            <h2 class="admin-modal-title">ADMIN PANEL</h2>
+            <button class="admin-modal-close" onclick="closeAdminModal()">✕</button>
+        </div>
+        <div class="admin-modal-body" id="adminBody"></div>
+    </div>
+</div>
+
+<script>
+    const defaultTeams = [
+        { name: "Авангард", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+        { name: "Металлург", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+        { name: "Спартак", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+        { name: "Трактор", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+        { name: "Сибирь", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+        { name: "Салават Юлаев", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+        { name: "ЦСКА", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+        { name: "СКА-1946", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+        { name: "Торпедо", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+        { name: "Северсталь", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+        { name: "Динамо Минск", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+        { name: "Локомотив", logo: "", wins: 0, winsOt: 0, lossesOt: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 }
+    ];
+    
+    let teams = [];
+    
+    function loadData() {
+        const saved = localStorage.getItem('ehl_standings');
+        if (saved) teams = JSON.parse(saved);
+        else teams = JSON.parse(JSON.stringify(defaultTeams));
+        renderTable();
+    }
+    
+    function saveData() {
+        localStorage.setItem('ehl_standings', JSON.stringify(teams));
+        renderTable();
+    }
+    
+    function calculatePoints(t) {
+        return t.wins * 2 + t.winsOt * 2 + t.lossesOt * 1;
+    }
+    
+    function sortTeams() {
+        teams.forEach(t => t.points = calculatePoints(t));
+        teams.sort((a, b) => b.points - a.points);
+    }
+    
+    function renderTable() {
+        sortTeams();
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        teams.forEach((team, idx) => {
+            const row = tbody.insertRow();
+            const rank = idx + 1;
+            let rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : '';
+            row.insertCell(0).className = rankClass;
+            row.insertCell(0).textContent = rank;
+            const logoHtml = team.logo ? `<img class="team-logo" src="${team.logo}" onerror="this.style.display='none'">` : `<div class="team-logo" style="display:flex;align-items:center;justify-content:center;font-size:24px;">🏒</div>`;
+            row.insertCell(1).innerHTML = `<div class="team">${logoHtml}<span class="team-name">${team.name}</span></div>`;
+            const totalGames = team.wins + team.winsOt + team.lossesOt + team.losses;
+            row.insertCell(2).textContent = totalGames;
+            row.insertCell(3).textContent = team.wins;
+            row.insertCell(4).textContent = team.winsOt;
+            row.insertCell(5).textContent = team.lossesOt;
+            row.insertCell(6).textContent = team.losses;
+            row.insertCell(7).textContent = `${team.goalsFor}-${team.goalsAgainst}`;
+            row.insertCell(8).innerHTML = `<span class="points">${team.points}</span>`;
+        });
+    }
+    
+    let isLoggedIn = false;
+    
+    function openAdminModal() {
+        const modal = document.getElementById('adminModal');
+        const body = document.getElementById('adminBody');
+        if (!isLoggedIn) {
+            body.innerHTML = `<form class="login-form" onsubmit="login(event)"><input type="text" id="loginUsername" class="login-input" placeholder="LOGIN"><input type="password" id="loginPassword" class="login-input" placeholder="PASSWORD"><button type="submit" class="login-btn">LOGIN</button><div id="loginError" class="login-error"></div></form>`;
+        } else {
+            renderEditor();
+        }
+        modal.classList.add('active');
+    }
+    
+    function closeAdminModal() {
+        document.getElementById('adminModal').classList.remove('active');
+    }
+    
+    function login(e) {
+        e.preventDefault();
+        const u = document.getElementById('loginUsername').value;
+        const p = document.getElementById('loginPassword').value;
+        if (u === 'whyshv' && p === 'moscow80') {
+            isLoggedIn = true;
+            renderEditor();
+        } else {
+            document.getElementById('loginError').textContent = 'Invalid login or password';
+        }
+    }
+    
+    function renderEditor() {
+        const body = document.getElementById('adminBody');
+        let html = `<div style="overflow-x:auto;"><table class="editor-table"><thead><tr><th>TEAM</th><th>LOGO (URL)</th><th>W</th><th>WOT</th><th>LOT</th><th>L</th><th>GF</th><th>GA</th></tr></thead><tbody>`;
+        teams.forEach((team, idx) => {
+            const preview = team.logo ? `<img src="${escapeHtml(team.logo)}" style="width:28px;height:28px;object-fit:contain;margin-left:8px;">` : '';
+            html += `<tr><td><input type="text" class="edit-name" value="${escapeHtml(team.name)}"></td>
+            <td><div style="display:flex;gap:8px;"><input type="text" class="edit-logo" value="${escapeHtml(team.logo || '')}" placeholder="https://...png" style="flex:1;">${preview}</div></td>
+            <td><input type="number" class="edit-wins" value="${team.wins}" style="width:60px;"></td>
+            <td><input type="number" class="edit-winsOt" value="${team.winsOt}" style="width:60px;"></td>
+            <td><input type="number" class="edit-lossesOt" value="${team.lossesOt}" style="width:60px;"></td>
+            <td><input type="number" class="edit-losses" value="${team.losses}" style="width:60px;"></td>
+            <td><input type="number" class="edit-goalsFor" value="${team.goalsFor}" style="width:60px;"></td>
+            <td><input type="number" class="edit-goalsAgainst" value="${team.goalsAgainst}" style="width:60px;"></td></tr>`;
+        });
+        html += `</tbody></table></div><div class="admin-info" style="margin-top:20px;padding:16px;background:#0a0a0a;border-radius:12px;font-size:12px;color:#888;text-align:center;">Scoring: win = 2 | OT win = 2 | OT loss = 1 | loss = 0<br>GP calculated automatically</div><button class="save-btn" onclick="saveChanges()">SAVE CHANGES</button><button class="save-btn logout-btn" style="background:#2a2a2a;margin-top:12px;" onclick="logout()">LOGOUT</button>`;
+        body.innerHTML = html;
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+    }
+    
+    function saveChanges() {
+        const rows = document.querySelectorAll('#adminBody .editor-table tbody tr');
+        rows.forEach((row, idx) => {
+            teams[idx].name = row.querySelector('.edit-name').value;
+            teams[idx].logo = row.querySelector('.edit-logo').value;
+            teams[idx].wins = parseInt(row.querySelector('.edit-wins').value) || 0;
+            teams[idx].winsOt = parseInt(row.querySelector('.edit-winsOt').value) || 0;
+            teams[idx].lossesOt = parseInt(row.querySelector('.edit-lossesOt').value) || 0;
+            teams[idx].losses = parseInt(row.querySelector('.edit-losses').value) || 0;
+            teams[idx].goalsFor = parseInt(row.querySelector('.edit-goalsFor').value) || 0;
+            teams[idx].goalsAgainst = parseInt(row.querySelector('.edit-goalsAgainst').value) || 0;
+        });
+        saveData();
+        alert('Data saved!');
+    }
+    
+    function logout() {
+        isLoggedIn = false;
+        closeAdminModal();
+    }
+    
+    document.getElementById('adminModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAdminModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAdminModal(); });
+    
+    // Menu
+    const menuToggle = document.getElementById('menuToggle');
+    const menuOverlay = document.getElementById('menuOverlay');
+    const slideMenu = document.getElementById('slideMenu');
+    
+    function openMenu() {
+        menuToggle.classList.add('active');
+        slideMenu.classList.add('active');
+        menuOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMenu() {
+        menuToggle.classList.remove('active');
+        slideMenu.classList.remove('active');
+        menuOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    menuToggle.addEventListener('click', openMenu);
+    menuOverlay.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+    
+    // Logo click back to home
+    document.getElementById('headerLogo')?.addEventListener('click', () => {
+        window.location.href = 'index.html';
+    });
+    
+    loadData();
+</script>
+</body>
+</html>
